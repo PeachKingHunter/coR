@@ -14,7 +14,7 @@ struct coR_surface *resizingTopLevel = NULL;
 int startResizingCursorPosX, startResizingCursorPosY;
 int startResizingPosX, startResizingPosY;
 int startResizingWidth, startResizingHeight;
-extern int superPressed;
+extern volatile char superPressed;
 extern int lastDeltaX;
 
 struct coR_surface *movingTopLevel = NULL;

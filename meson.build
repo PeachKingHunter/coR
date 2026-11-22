@@ -16,6 +16,7 @@ executable(
     'src/inputs/coRCursor.c',
     'src/inputs/coRTablet.c',
     'src/surfaces/coRXdgTopLevel.c',
+    'src/surfaces/coRXdgPopup.c',
     'src/surfaces/coRLayerSurface.c',
     'src/surfaces/coRXSurface.c',
     'src/surfaces/coRSurface.c',

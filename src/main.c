@@ -4,13 +4,12 @@
 #include "coRState.h"
 #include "surfaces/coRLayerSurface.h"
 #include "surfaces/coRXSurface.h"
+#include "surfaces/coRXdgPopup.h"
 #include "surfaces/coRXdgTopLevel.h"
 
 #include "inputs/coRInputs.h"
 
 // Input managing
-#include "wlr/backend/session.h"
-#include <stdio.h>
 #include <stdlib.h>
 #include <wlr/types/wlr_cursor.h>
 #include <wlr/types/wlr_seat.h>
@@ -155,6 +154,7 @@ int main() {
       wlr_xdg_shell_create(display, WM_BASE_VERSION);
   if (xdgShell == NULL)
     exit(1);
+  wl_list_init(&coRState.popup);
 
   struct wlr_layer_shell_v1 *layerShell =
       wlr_layer_shell_v1_create(display, LAYER_SHELL_VERSION);
@@ -221,6 +221,9 @@ int main() {
   coRState.newXdgTopLevelListener.notify = newXdgTopLevelHandler;
   wl_signal_add(&xdgShell->events.new_toplevel,
                 &coRState.newXdgTopLevelListener);
+
+  coRState.newXdgPopupListener.notify = newXdgPopupHandler;
+  wl_signal_add(&xdgShell->events.new_popup, &coRState.newXdgPopupListener);
 
   coRState.newInputListener.notify = newInputHandler;
   wl_signal_add(&backend->events.new_input, &coRState.newInputListener);
@@ -331,7 +334,8 @@ int main() {
 }
 
 /* TODO:
-- Implémenter les popup (de layerSurface et XdgTopLevel -> Tray right click)
+- Popup for x11 apps
+- Position de départ des popups
 - Le keep focus des layerSuface n'est pas implémenté (ex sur l'appLauncher)
 - Ajouter la possibilité de changer la config avec un fichier texte
   | Raccourci PERSONALISER pour Resize, move

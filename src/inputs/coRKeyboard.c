@@ -11,7 +11,7 @@
 #include <wayland-util.h>
 #include <xkbcommon/xkbcommon.h>
 
-extern int superPressed;
+extern volatile char superPressed;
 
 #include <wlr/types/wlr_xdg_shell.h>
 

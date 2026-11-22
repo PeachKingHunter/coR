@@ -12,6 +12,7 @@
 
 #define TYPE_XDG_TOPLEVEL 0
 #define TYPE_XSURFACE 1
+#define TYPE_XDG_POPUP 2
 
 // Structure
 struct coR_surface {

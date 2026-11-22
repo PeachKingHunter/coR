@@ -33,6 +33,7 @@ struct coR_state {
   struct wlr_scene *scene;
   struct wlr_scene_output_layout *sceneLayout;
   struct wl_list docks; // All layerSurface docked on border (3 border)
+  struct wl_list popup; // All popup
 
   // Focus
   struct wlr_surface *focusedSurface;
@@ -65,6 +66,7 @@ struct coR_state {
   // Listeners
   struct wl_listener newOutputListener;
   struct wl_listener newXdgTopLevelListener;
+  struct wl_listener newXdgPopupListener;
   struct wl_listener newLayerSurfaceListener; // For layerShell
 
   struct wl_listener newInputListener;

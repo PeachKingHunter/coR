@@ -9,7 +9,7 @@
 #include <wayland-util.h>
 
 // Global variables
-int superPressed = false;
+volatile char superPressed = false;
 
 void destroyInputHandler(struct wl_listener *listener, void *data) {
   printf("-> destroy Input\n");
@@ -145,15 +145,26 @@ void inputsChangeSurfaceToFocus(struct coR_state *coRState,
   // Obtien le clavier
   struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(coRState->seat);
 
+  // Est ce un popup
+  char isPopup = false;
+  if (surface->data != NULL) {
+    struct coR_surface *coRSurface = surface->data;
+    if (coRSurface->type == TYPE_XDG_POPUP) {
+      isPopup = true;
+      printf("xdgPopupDetected To Focus\n");
+    }
+  }
+
   // Suprime l'ancien focus
   if (coRState->focusedSurface) {
-    wlr_seat_keyboard_clear_focus(coRState->seat);
+    if (isPopup == false)
+      wlr_seat_keyboard_clear_focus(coRState->seat);
     wlr_seat_pointer_clear_focus(coRState->seat);
   }
 
   // Change focus in case of XdgTopLevel
   if (surface->data != NULL) {
-    printf("xdgTopLevelDetected To Focus\n");
+    printf("xdgTopLevelOrPopupDetected To Focus\n");
     coRState->focusedCoRSurface = surface->data;
   } else {
     coRState->focusedCoRSurface = NULL;
@@ -161,10 +172,11 @@ void inputsChangeSurfaceToFocus(struct coR_state *coRState,
 
   coRState->focusedSurface = surface;
 
-  if (keyboard) {
+  if (keyboard && isPopup == false) {
     wlr_seat_keyboard_notify_enter(coRState->seat, surface, keyboard->keycodes,
                                    keyboard->num_keycodes,
                                    &keyboard->modifiers);
   }
+
   wlr_seat_pointer_notify_enter(coRState->seat, surface, 0, 0);
 }

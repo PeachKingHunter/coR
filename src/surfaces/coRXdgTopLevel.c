@@ -11,6 +11,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <wayland-util.h>
+#include <wlr-layer-shell-unstable-v1-protocol.h>
+
+#include <wlr/types/wlr_xdg_shell.h>
 
 #define EPSILON 2
 
@@ -188,8 +191,8 @@ endResizeInDestroyFunc:
   free(coRXdgTopLevel);
 
   // 4. Give the new focus if no focus
-  // -> Change le focus si souris sur une surface (copy from coRCursor for change
-  // focus modified)
+  // -> Change le focus si souris sur une surface (copy from coRCursor for
+  // change focus modified)
   if (coRState->focusedSurface == NULL) {
     double sX, sY;
     struct wlr_surface *surface = getSurfaceBelowCursor(coRState, &sX, &sY);
@@ -219,10 +222,13 @@ void newXdgTopLevelHandler(struct wl_listener *listener, void *data) {
   struct wlr_xdg_surface *surface = data;
   printf("new xdg surface role=%d\n", surface->role);
 
-  if (surface->role == WLR_XDG_SURFACE_ROLE_POPUP)
+  if (surface->role == WLR_XDG_SURFACE_ROLE_POPUP) {
     printf("Role défini comme popup\n");
-  if (surface->role == WLR_XDG_SURFACE_ROLE_NONE)
+    return;
+  }
+  if (surface->role == WLR_XDG_SURFACE_ROLE_NONE) {
     printf("Role pas défini\n");
+  }
 
   /*
     1.Structure de donnée
