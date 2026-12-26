@@ -334,19 +334,36 @@ int main() {
 }
 
 /* TODO:
-- Popup for x11 apps
-- Position de départ des popups
-- Le keep focus des layerSuface n'est pas implémenté (ex sur l'appLauncher)
-- Ajouter la possibilité de changer la config avec un fichier texte
-  | Raccourci PERSONALISER pour Resize, move
-- LayerSurface in Background no focus ?? LayerSurface request focus ??
-- Changer une surface de workspace avec un racourci clavier
-- Selection de surface avec clavier (décaler le focus sur les surfaces
-adjacentes)
-- Crash si aucun écran
-- Tablet device input: Should have the tablet implementation (pressure,...) in
-addition for application that recognize it. And the tablet pad and other button
-on it
-- Touch device input
-- Être heureux (｡◕‿‿◕｡)
+   --- ACTUELLEMENT ---
+   - Selection de surface avec clavier (décaler le focus sur les surfaces
+   adjacentes)
+   - Changer une surface de workspace avec un racourci clavier
+   - Si fenêtre change de workspace sur un vide -> ignore les layerSurfaces
+
+   --- Bug ---
+   - Crash si aucun écran
+
+   --- Manquant ---
+   - Position de départ des popups
+   - Le keep focus des layerSuface n'est pas implémenté (ex sur l'appLauncher)
+   - LayerSurface in Background no focus ?? LayerSurface request focus ??
+   - Tablet device input: Should have the tablet implementation (pressure,...) in
+   addition for application that recognize it. And the tablet pad and other button
+   on it
+
+   - Touch device input
+   - Popup for x11 apps
+
+   --- Fonctionnalité ---
+   - Raccourci PERSONALISER pour Resize les fenêtres
+
+
+   --- Plus tard ---
+   - Séparer la partie type de compositeur (position des fenêtre,...)
+   - Plus de position mais un arbre avec des pourcentage de la fenêtre
+   - Configuration en lua c'est mieux que avec mon parser actuel
+   - Configurer par workspace (scroll vertical/horizontal/Aucun)
+   - Ouverture automatique d'appli sur des workspace (en PAUSE quand pas dessus ou se ferme selon la config)
+
+   - Être heureux (｡◕‿‿◕｡)
 */
