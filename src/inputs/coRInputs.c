@@ -90,6 +90,8 @@ void newInputHandler(struct wl_listener *listener, void *data) {
     printf("pointer detected\n");
 
     wlr_cursor_attach_input_device(coRState->cursor, inputDevice);
+    // coRState->mouse_device = inputDevice;
+    coRState->cursor->data = inputDevice;
     break;
   case WLR_INPUT_DEVICE_TOUCH:
     break;
@@ -165,7 +167,9 @@ void inputsChangeSurfaceToFocus(struct coR_state *coRState,
   // Change focus in case of XdgTopLevel
   if (surface->data != NULL) {
     printf("xdgTopLevelOrPopupDetected To Focus\n");
-    coRState->focusedCoRSurface = surface->data;
+    struct coR_surface *coRSurface = surface->data;
+    coRState->focusedCoRSurface = coRSurface;
+  coRState->focusedWorkspaceNum = coRSurface->onWorkspaceNum;
   } else {
     coRState->focusedCoRSurface = NULL;
   }

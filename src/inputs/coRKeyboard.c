@@ -1,6 +1,7 @@
 #include "coRKeyboard.h"
 #include "src/coRConfigParser.h"
 #include "src/coRState.h"
+#include "src/inputs/coRInputs.h"
 #include "src/surfaces/coRSurface.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -123,6 +124,194 @@ void keyKeyboardHandler(struct wl_listener *listener, void *data) {
     // Below are action not able in fullscreen
     if (surfaceIsFullScreen(coRState->focusedCoRSurface) == 1) {
       return;
+    }
+
+    if (coRState->focusedCoRSurface) {
+      // Focus another surface (Should be usable in fullscreen later)
+      struct coR_surface *coRSurfaceToFocus = NULL;
+      if (event->keycode == 105) { // Left
+        int bestPosX = -1;
+        int bestDistY = -1;
+
+        int posX = ((struct coR_surface *)coRState->focusedCoRSurface)->posX +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posX;
+        int posY = ((struct coR_surface *)coRState->focusedCoRSurface)->posY +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posY;
+
+        for (int workspaceNum = 0; workspaceNum < NB_WORKSPACE;
+             workspaceNum++) {
+          if (coRState->workspaces[workspaceNum].currentOutput == NULL)
+            continue;
+
+          int workspacePosX = coRState->workspaces[workspaceNum].posX;
+          int workspacePosY = coRState->workspaces[workspaceNum].posY;
+
+          // Search in all other surfaces
+          struct coR_surface *elem = NULL;
+          wl_list_for_each(
+              elem, &coRState->workspaces[workspaceNum].xdgTopLevels, link) {
+            if (elem == coRState->focusedCoRSurface)
+              continue;
+            int actuPosX = elem->posX + workspacePosX + elem->sizeX;
+            if (actuPosX <= posX) { // Is on the good side
+              int actuDistY = elem->posY + workspacePosY - posY;
+              if (actuDistY < 0)
+                actuDistY *= -1;
+
+              if (coRSurfaceToFocus == NULL || (bestPosX < actuPosX) ||
+                  (bestPosX == actuPosX && actuDistY < bestDistY)) {
+                coRSurfaceToFocus = elem;
+                bestPosX = actuPosX;
+                bestDistY = actuDistY;
+              }
+            }
+          }
+        }
+        if (coRSurfaceToFocus == NULL)
+          return;
+
+      } else if (event->keycode == 106) { // Right
+        int posX = ((struct coR_surface *)coRState->focusedCoRSurface)->posX +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posX +
+                   ((struct coR_surface *)coRState->focusedCoRSurface)->sizeX;
+        int posY = ((struct coR_surface *)coRState->focusedCoRSurface)->posY +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posY;
+
+        int bestPosX = -1;
+        int bestDistY = -1;
+
+        for (int workspaceNum = 0; workspaceNum < NB_WORKSPACE;
+             workspaceNum++) {
+          if (coRState->workspaces[workspaceNum].currentOutput == NULL)
+            continue;
+
+          int workspacePosX = coRState->workspaces[workspaceNum].posX;
+          int workspacePosY = coRState->workspaces[workspaceNum].posY;
+
+          struct coR_surface *elem = NULL;
+          wl_list_for_each(
+              elem, &coRState->workspaces[workspaceNum].xdgTopLevels, link) {
+            if (elem == coRState->focusedCoRSurface)
+              continue;
+
+            int actuPosX = elem->posX + workspacePosX;
+            if (actuPosX >= posX) {
+              int actuDistY = elem->posY + workspacePosY - posY;
+              if (actuDistY < 0)
+                actuDistY *= -1;
+
+              if (coRSurfaceToFocus == NULL || bestPosX > actuPosX ||
+                  (bestPosX == actuPosX && actuDistY < bestDistY)) {
+                coRSurfaceToFocus = elem;
+                bestPosX = actuPosX;
+                bestDistY = actuDistY;
+              }
+            }
+          }
+        }
+        if (coRSurfaceToFocus == NULL)
+          return;
+
+      } else if (event->keycode == 103) { // Up
+        int posX = ((struct coR_surface *)coRState->focusedCoRSurface)->posX +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posX;
+        int posY = ((struct coR_surface *)coRState->focusedCoRSurface)->posY +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posY;
+
+        int bestPosY = -1;
+        int bestDistX = -1;
+
+        for (int workspaceNum = 0; workspaceNum < NB_WORKSPACE;
+             workspaceNum++) {
+          if (coRState->workspaces[workspaceNum].currentOutput == NULL)
+            continue;
+
+          int workspacePosX = coRState->workspaces[workspaceNum].posX;
+          int workspacePosY = coRState->workspaces[workspaceNum].posY;
+
+          struct coR_surface *elem = NULL;
+          wl_list_for_each(
+              elem, &coRState->workspaces[workspaceNum].xdgTopLevels, link) {
+            if (elem == coRState->focusedCoRSurface)
+              continue;
+
+            int actuPosY = elem->posY + workspacePosY + elem->sizeY;
+            if (actuPosY <= posY) {
+              int actuDistX = elem->posX + workspacePosX - posX;
+              if (actuDistX < 0)
+                actuDistX *= -1;
+
+              if (coRSurfaceToFocus == NULL || bestPosY < actuPosY ||
+                  (bestPosY == actuPosY && actuDistX < bestDistX)) {
+                coRSurfaceToFocus = elem;
+                bestPosY = actuPosY;
+                bestDistX = actuDistX;
+              }
+            }
+          }
+        }
+        if (coRSurfaceToFocus == NULL)
+          return;
+
+      } else if (event->keycode == 108) { // Down
+        int posX = ((struct coR_surface *)coRState->focusedCoRSurface)->posX +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posX;
+        int posY = ((struct coR_surface *)coRState->focusedCoRSurface)->posY +
+                   coRState->workspaces[coRState->focusedWorkspaceNum].posY +
+                   ((struct coR_surface *)coRState->focusedCoRSurface)->sizeY;
+
+        int bestPosY = -1;
+        int bestDistX = -1;
+
+        for (int workspaceNum = 0; workspaceNum < NB_WORKSPACE;
+             workspaceNum++) {
+          if (coRState->workspaces[workspaceNum].currentOutput == NULL)
+            continue;
+
+          int workspacePosX = coRState->workspaces[workspaceNum].posX;
+          int workspacePosY = coRState->workspaces[workspaceNum].posY;
+
+          struct coR_surface *elem = NULL;
+          wl_list_for_each(
+              elem, &coRState->workspaces[workspaceNum].xdgTopLevels, link) {
+            if (elem == coRState->focusedCoRSurface)
+              continue;
+
+            int actuPosY = elem->posY + workspacePosY;
+            if (actuPosY >= posY) {
+              int actuDistX = elem->posX + workspacePosX - posX;
+              if (actuDistX < 0)
+                actuDistX *= -1;
+
+              if (coRSurfaceToFocus == NULL || bestPosY > actuPosY ||
+                  (bestPosY == actuPosY && actuDistX < bestDistX)) {
+                coRSurfaceToFocus = elem;
+                bestPosY = actuPosY;
+                bestDistX = actuDistX;
+              }
+            }
+          }
+        }
+        if (coRSurfaceToFocus == NULL)
+          return;
+      }
+
+      // Focus the new surface to focus
+      if (coRSurfaceToFocus != NULL) {
+
+        float newMousePosX =
+            coRSurfaceToFocus->posX + coRSurfaceToFocus->sizeX / 2 +
+            coRState->workspaces[coRSurfaceToFocus->onWorkspaceNum].posX;
+        float newMousePosY =
+            coRSurfaceToFocus->posY + coRSurfaceToFocus->sizeY / 2 +
+            coRState->workspaces[coRSurfaceToFocus->onWorkspaceNum].posY;
+
+        moveCursorTo(coRState, newMousePosX, newMousePosY);
+
+        inputsChangeSurfaceToFocus(coRState,
+                                   surfaceGetSurface(coRSurfaceToFocus), 0, 0);
+        return;
+      }
     }
 
     // touche ², 1 à 4 -> Move Workspace 0 to 9

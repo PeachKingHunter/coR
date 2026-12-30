@@ -53,6 +53,7 @@ struct coR_state {
   // struct wlr_session *session;
   struct wlr_seat *seat; // For peripherics
 
+  // struct wlr_input_device *mouse_device;
   struct wlr_cursor *cursor;
   struct wlr_scene_rect *cursorScene;
   struct wlr_output_layout *outputLayout;

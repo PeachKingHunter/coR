@@ -328,6 +328,12 @@ struct wlr_surface *getSurfaceBelowCursor(struct coR_state *coRState,
   return scene_surface->surface;
 }
 
+void moveCursorTo(struct coR_state *coRState, float posX, float posY) {
+  wlr_scene_node_set_position(&coRState->cursorScene->node, posX, posY);
+  wlr_cursor_warp(coRState->cursor, coRState->cursor->data, posX, posY);
+}
+// ---------
+
 // Just reset the movingTopLevel and replace it at it's place
 void resetMovingTopLevel(struct coR_state *coRState) {
   if (coRState == NULL)
