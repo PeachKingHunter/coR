@@ -413,10 +413,9 @@ void focusHoverSurface(struct coR_state *coRState) {
   double sX, sY;
   struct wlr_surface *surface = getSurfaceBelowCursor(coRState, &sX, &sY);
   if (surface) {
-    // Si le focus n'est pas dessus
+    // Si le focus n'est pas deja dessus
     if (coRState->focusedSurface != surface) {
       inputsChangeSurfaceToFocus(coRState, surface, sX, sY);
-      printf("focusedSurfaceChanged !!\n");
     }
   }
 }

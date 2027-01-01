@@ -335,7 +335,6 @@ int main() {
 
 /* TODO:
    --- ACTUELLEMENT ---
-   - Quand un surface focus est quité, on change le focus pour une autre.
    - Changer une surface de workspace avec un racourci clavier
    - Si fenêtre change de workspace sur un vide -> ignore les layerSurfaces
 

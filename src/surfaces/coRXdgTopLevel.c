@@ -10,6 +10,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <wayland-util.h>
 #include <wlr-layer-shell-unstable-v1-protocol.h>
 
@@ -114,19 +115,37 @@ static void unmapXdgTopLevelHandler(struct wl_listener *listener, void *data) {
   struct wlr_surface *surface = xdgTopLevel->base->surface;
 
   if (coRState->focusedSurface == surface) {
-    coRState->focusedSurface = NULL;
-    coRState->focusedCoRSurface = NULL;
-    wlr_seat_keyboard_clear_focus(coRState->seat);
-    wlr_seat_pointer_clear_focus(coRState->seat);
+    // Essaie de changer le focus
+    int posX = coRXdgTopLevel->coRSurface.posX;
+    int posY = coRXdgTopLevel->coRSurface.posY;
 
-    // // -> Change le focus si souris sur surface (copy from coRCursor change
-    // // focus modified)
-    // double sX, sY;
-    // struct wlr_surface *surface = getSurfaceBelowCursor(coRState, &sX, &sY);
-    // if (surface) {
-    //   // Lui donne le fcus
-    //   inputsChangeSurfaceToFocus(coRState, surface, sX, sY);
-    // }
+    struct coR_surface *elem = NULL;
+    int bestDist = -1;
+    struct coR_surface *bestCoRSurface = NULL;
+    wl_list_for_each(
+        elem, &coRState->workspaces[coRState->focusedWorkspaceNum].xdgTopLevels,
+        link) {
+      if (elem == &coRXdgTopLevel->coRSurface)
+        continue;
+
+      int actuPosX = elem->posX;
+      int actuPosY = elem->posY;
+
+      int actuDist = abs(actuPosX - posX) + abs(actuPosY - posY);
+      if (actuDist < bestDist || bestCoRSurface == NULL) {
+        bestCoRSurface = elem;
+        bestDist = actuDist;
+      }
+    }
+    if (bestCoRSurface) {
+      inputsChangeSurfaceToFocus(coRState, surfaceGetSurface(bestCoRSurface), 0,
+                                 0);
+    } else {
+      coRState->focusedSurface = NULL;
+      coRState->focusedCoRSurface = NULL;
+      wlr_seat_keyboard_clear_focus(coRState->seat);
+      wlr_seat_pointer_clear_focus(coRState->seat);
+    }
   }
 }
 
@@ -136,8 +155,8 @@ static void destroyXdgTopLevelHandler(struct wl_listener *listener,
   /*
     0. Resize, Reposition les surfaces
     1. Retirer de la liste dans struct coR_state
-    2. Retire les listeners de leur listes
-    3. Clear la mémoire utilisé
+    2. Retire les listeners de leur liste
+    3. Clear la mémoire utilisé + de l'arbre
   */
 
   // Variables
@@ -188,19 +207,8 @@ endResizeInDestroyFunc:
   wl_list_remove(&coRXdgTopLevel->fullscreenListener.link);
 
   // 3.
+  wlr_scene_node_destroy(surfaceGetNode(&coRXdgTopLevel->coRSurface));
   free(coRXdgTopLevel);
-
-  // 4. Give the new focus if no focus
-  // -> Change le focus si souris sur une surface (copy from coRCursor for
-  // change focus modified)
-  if (coRState->focusedSurface == NULL) {
-    double sX, sY;
-    struct wlr_surface *surface = getSurfaceBelowCursor(coRState, &sX, &sY);
-    if (surface) {
-      // Lui donne le fcus
-      inputsChangeSurfaceToFocus(coRState, surface, sX, sY);
-    }
-  }
 
   printf("<- destroy XdgTopLevel\n");
 }

@@ -26,23 +26,41 @@ void xwaylandUnMapHandler(struct wl_listener *listener, void *data) {
 
   struct coR_xsurface *coRXSurface =
       wl_container_of(listener, coRXSurface, unMapListener);
+  struct coR_state *coRState = coRXSurface->coRSurface.coRState;
 
   // Remove the focus if own it
   if (coRXSurface->coRSurface.coRState->focusedSurface ==
       surfaceGetSurface(&coRXSurface->coRSurface)) {
-    coRXSurface->coRSurface.coRState->focusedSurface = NULL;
-    coRXSurface->coRSurface.coRState->focusedCoRSurface = NULL;
+    // Essaie de changer le focus
+    int posX = coRXSurface->coRSurface.posX;
+    int posY = coRXSurface->coRSurface.posY;
 
-    wlr_seat_keyboard_clear_focus(coRXSurface->coRSurface.coRState->seat);
-    wlr_seat_pointer_clear_focus(coRXSurface->coRSurface.coRState->seat);
+    struct coR_surface *elem = NULL;
+    int bestDist = -1;
+    struct coR_surface *bestCoRSurface = NULL;
+    wl_list_for_each(
+        elem, &coRState->workspaces[coRState->focusedWorkspaceNum].xdgTopLevels,
+        link) {
+      if (elem == &coRXSurface->coRSurface)
+        continue;
 
-    // -> Change le focus si souris sur surface (copy from coRCursor change
-    // focus modified)
-    double sX, sY;
-    struct wlr_surface *surface = getSurfaceBelowCursor(coRXSurface->coRSurface.coRState, &sX, &sY);
-    if (surface) {
-      // Lui donne le fcus
-      inputsChangeSurfaceToFocus(coRXSurface->coRSurface.coRState, surface, sX, sY);
+      int actuPosX = elem->posX;
+      int actuPosY = elem->posY;
+
+      int actuDist = abs(actuPosX - posX) + abs(actuPosY - posY);
+      if (actuDist < bestDist || bestCoRSurface == NULL) {
+        bestCoRSurface = elem;
+        bestDist = actuDist;
+      }
+    }
+    if (bestCoRSurface) {
+      inputsChangeSurfaceToFocus(coRState, surfaceGetSurface(bestCoRSurface), 0,
+                                 0);
+    } else {
+      coRState->focusedSurface = NULL;
+      coRState->focusedCoRSurface = NULL;
+      wlr_seat_keyboard_clear_focus(coRState->seat);
+      wlr_seat_pointer_clear_focus(coRState->seat);
     }
   }
 }
@@ -253,18 +271,6 @@ endResizeInDissociateFunc:
       coRSurface->decoration[i] = NULL;
     }
   }
-
-  // 5. Give the new focus if no focus
-  // -> Change le focus si souris sur une surface (copy from coRCursor for change
-  // focus modified)
-  if (coRState->focusedSurface == NULL) {
-    double sX, sY;
-    struct wlr_surface *surface = getSurfaceBelowCursor(coRState, &sX, &sY);
-    if (surface) {
-      // Lui donne le fcus
-      inputsChangeSurfaceToFocus(coRState, surface, sX, sY);
-    }
-  }
 }
 
 static void xwaylandFullscreenHandler(struct wl_listener *listener,
@@ -311,7 +317,7 @@ void xwaylandNewSurfaceHandler(struct wl_listener *listener, void *data) {
 
   // 4. Decoration remove
   for (int i = 0; i < 4; i++) {
-      coRXSurface->coRSurface.decoration[i] = NULL;
+    coRXSurface->coRSurface.decoration[i] = NULL;
   }
 
   // Listeners
